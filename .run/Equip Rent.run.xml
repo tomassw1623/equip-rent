@@ -1,0 +1,18 @@
+<!-- IntelliJ에서 실행 버튼을 눌렀을 때 시작할 Java 클래스와 React 빌드 경로를 정한다. -->
+
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Equip Rent" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.example.equiprent.EquipRentApplication" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <module name="equip-rent-app" />
+    <envs>
+      <env name="SPRING_CONFIG_ADDITIONAL_LOCATION" value="file:./src/main/resources/" />
+      <env name="SPRING_SQL_INIT_SCHEMA_LOCATIONS" value="file:./src/main/resources/schema.sql" />
+      <env name="MYBATIS_MAPPER_LOCATIONS" value="file:./src/main/resources/mapper/*.xml" />
+      <env name="SPRING_WEB_RESOURCES_STATIC_LOCATIONS" value="file:./target/frontend/" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

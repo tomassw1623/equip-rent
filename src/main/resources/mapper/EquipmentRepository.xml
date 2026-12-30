@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.equiprent.repository.EquipmentRepository">
+    <!-- 로그인에 필요한 컬럼을 UserRow 생성자 순서대로 읽는다. -->
+    <resultMap id="userRow" type="com.example.equiprent.repository.EquipmentRepository$UserRow">
+        <constructor>
+            <idArg column="USER_ID" javaType="_long"/>
+            <arg column="LOGIN_ID" javaType="string"/>
+            <arg column="is_admin" javaType="_boolean"/>
+            <arg column="PASSWORD_HASH" javaType="string"/>
+            <arg column="APPROVED_YN" javaType="_boolean"/>
+        </constructor>
+    </resultMap>
+
+    <insert id="insertFirstAdmin">
+        INSERT INTO TB_USER (LOGIN_ID, PASSWORD_HASH, USER_ROLE_CD, APPROVED_YN)
+        VALUES ('admin', #{passwordHash}, 'ADMIN', TRUE)
+        ON CONFLICT (LOGIN_ID) DO NOTHING
+    </insert>
+
+    <insert id="insertUser">
+        INSERT INTO TB_USER (LOGIN_ID, PASSWORD_HASH)
+        VALUES (#{loginId}, #{passwordHash})
+    </insert>
+
+    <select id="selectUser" resultMap="userRow">
+        SELECT USER_ID, LOGIN_ID, USER_ROLE_CD = 'ADMIN' AS is_admin, PASSWORD_HASH, APPROVED_YN
+        FROM TB_USER
+        WHERE LOGIN_ID = #{loginId}
+    </select>
+
+    <select id="findPendingUsers" resultType="map">
+        SELECT USER_ID AS "id", LOGIN_ID AS "loginId"
+        FROM TB_USER WHERE APPROVED_YN = FALSE ORDER BY USER_ID
+    </select>
+
+    <update id="approveUser">
+        UPDATE TB_USER SET APPROVED_YN = TRUE
+        WHERE USER_ID = #{userId} AND APPROVED_YN = FALSE
+    </update>
+
+    <!-- 대여나 수리 기록이 없는 장비도 LEFT JOIN으로 목록에 남긴다. -->
+    <select id="findEquipment" resultType="map">
+        SELECT e.EQUIPMENT_ID AS "id", e.ASSET_NO AS "assetNo", e.EQUIPMENT_NM AS "name",
+               CASE WHEN p.REPAIR_ID IS NOT NULL THEN '수리 중'
+                    WHEN r.RENTAL_ID IS NOT NULL THEN '대여 중'
+                    ELSE '대여 가능' END AS "status",
+               r.RENTAL_ID IS NOT NULL AND (#{admin} OR r.USER_ID = #{userId}) AS "canReturn"
+        FROM TB_EQUIPMENT e
+        LEFT JOIN TB_RENTAL r ON r.EQUIPMENT_ID = e.EQUIPMENT_ID AND r.RETURNED_DT IS NULL
+        LEFT JOIN TB_REPAIR p ON p.EQUIPMENT_ID = e.EQUIPMENT_ID AND p.FINISHED_DT IS NULL
+        ORDER BY e.EQUIPMENT_ID
+    </select>
+
+    <insert id="insertEquipment">
+        INSERT INTO TB_EQUIPMENT (ASSET_NO, EQUIPMENT_NM)
+        VALUES (#{assetNo}, #{name})
+    </insert>
+
+    <select id="selectEquipmentForUpdate" resultType="java.lang.Long">
+        SELECT EQUIPMENT_ID FROM TB_EQUIPMENT
+        WHERE EQUIPMENT_ID = #{equipmentId} FOR UPDATE
+    </select>
+
+    <select id="isBusy" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM TB_RENTAL WHERE EQUIPMENT_ID = #{equipmentId} AND RETURNED_DT IS NULL
+        ) OR EXISTS (
+            SELECT 1 FROM TB_REPAIR WHERE EQUIPMENT_ID = #{equipmentId} AND FINISHED_DT IS NULL
+        )
+    </select>
+
+    <insert id="insertRental">
+        INSERT INTO TB_RENTAL (EQUIPMENT_ID, USER_ID)
+        VALUES (#{equipmentId}, #{userId})
+    </insert>
+
+    <update id="returnEquipment">
+        UPDATE TB_RENTAL SET RETURNED_DT = CURRENT_TIMESTAMP
+        WHERE EQUIPMENT_ID = #{equipmentId} AND RETURNED_DT IS NULL
+          AND (#{admin} OR USER_ID = #{userId})
+    </update>
+
+    <insert id="insertRepair">
+        INSERT INTO TB_REPAIR (EQUIPMENT_ID, REPAIR_NOTE)
+        VALUES (#{equipmentId}, #{note})
+    </insert>
+
+    <update id="finishRepair">
+        UPDATE TB_REPAIR SET FINISHED_DT = CURRENT_TIMESTAMP
+        WHERE EQUIPMENT_ID = #{equipmentId} AND FINISHED_DT IS NULL
+    </update>
+</mapper>
