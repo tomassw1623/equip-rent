@@ -1,3 +1,6 @@
+<img width="865" height="839" alt="{8E899A22-4484-4CB7-BB47-B104186C05F1}" src="https://github.com/user-attachments/assets/ac744a04-8a54-4007-9e52-89bfb91fa817" />
+
+
 # 장비 대여
 
 회원가입하고 관리자 승인을 받으면 장비를 빌리고 반납할 수 있습니다. 관리자는 장비 등록이랑 수리 시작·완료도 할 수 있습니다.
@@ -11,6 +14,8 @@
 리엑트 에서 버튼을 찾고 Controller → Service → Repository 순서로 봐요. DTO는 입력값, Security는 로그인과 권한, Repository 메서드가 실행하는 SQL은 mapper/EquipmentRepository.xml에서 봅니다.
 
 DB는 사용자, 장비, 대여, 수리 4개예요. 대여 기록에는 누가 어떤 장비를 빌렸는지 번호로 연결했어요. 반납이나 수리 완료 때는 시간을 채워서 이력으로 남김.
+
+
 <img width="403" height="419" alt="{214C98E6-F5D8-4CFA-84F6-6F49D2A015B0}" src="https://github.com/user-attachments/assets/b8e9b26c-eff0-4b46-a988-2a9a7a7a8f8d" />
 
 
